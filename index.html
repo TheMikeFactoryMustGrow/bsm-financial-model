@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barton Springs Mill — Financial Model Flow</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+  .company-context {
+    font-size: 13px;
+    color: #a78bfa;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 40px;
+  }
+  .flowchart {
+    width: 100%;
+    max-width: 1060px;
+    position: relative;
+  }
+
+  /* Section Headers */
+  .section-header {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #475569;
+    margin: 32px 0 16px;
+    padding: 8px 0;
+    border-top: 1px solid #1e293b;
+  }
+  .section-header:first-child { margin-top: 0; border-top: none; }
+
+  /* Dual Funnel Layout */
+  .dual-funnel {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 0;
+    align-items: start;
+  }
+  .funnel-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 60px;
+  }
+  .funnel-divider-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  .funnel-divider-line {
+    width: 2px;
+    height: 120px;
+    background: #334155;
+    border-radius: 1px;
+  }
+
+  /* Pipeline Table */
+  .pipeline-box {
+    background: #1e293b;
+    border: 2px solid #3b82f6;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .pipeline-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #3b82f6;
+    margin-bottom: 14px;
+  }
+  .pipeline-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .pipeline-table th {
+    text-align: left;
+    padding: 6px 10px;
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #334155;
+  }
+  .pipeline-table td {
+    padding: 8px 10px;
+    color: #cbd5e1;
+    border-bottom: 1px solid #1e293b;
+  }
+  .pipeline-table tr:last-child td { border-bottom: none; }
+  .pipeline-table .placeholder { color: #475569; font-style: italic; }
+  .summary-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px solid #334155;
+  }
+  .summary-badge {
+    background: #1e3a5f;
+    border: 1px solid #3b82f6;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #60a5fa;
+  }
+
+  /* Arrow connector */
+  .connector {
+    display: flex;
+    justify-content: center;
+    padding: 6px 0;
+  }
+  .connector svg { display: block; }
+
+  /* Flow nodes */
+  .node {
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-bottom: 0;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .node-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+  .node-content { flex: 1; }
+  .node-title {
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .node-detail {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .node-drivers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .driver-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #94a3b8;
+  }
+
+  /* Color themes */
+  .node-revenue { background: #0c4a6e; border: 1px solid #0284c7; }
+  .node-revenue .node-icon { background: #0369a1; color: #7dd3fc; }
+  .node-revenue .node-title { color: #7dd3fc; }
+
+  .node-cogs { background: #431407; border: 1px solid #c2410c; }
+  .node-cogs .node-icon { background: #9a3412; color: #fdba74; }
+  .node-cogs .node-title { color: #fdba74; }
+
+  .node-gross { background: #052e16; border: 1px solid #16a34a; }
+  .node-gross .node-icon { background: #166534; color: #86efac; }
+  .node-gross .node-title { color: #86efac; }
+
+  .node-fixed { background: #451a03; border: 1px solid #d97706; }
+  .node-fixed .node-icon { background: #92400e; color: #fcd34d; }
+  .node-fixed .node-title { color: #fcd34d; }
+
+  .node-ebitda { background: #1e1b4b; border: 1px solid #7c3aed; }
+  .node-ebitda .node-icon { background: #4c1d95; color: #c4b5fd; }
+  .node-ebitda .node-title { color: #c4b5fd; }
+
+  .node-financing { background: #4a1d2e; border: 1px solid #e11d48; }
+  .node-financing .node-icon { background: #9f1239; color: #fda4af; }
+  .node-financing .node-title { color: #fda4af; }
+
+  .node-net { background: #042f2e; border: 1px solid #0d9488; }
+  .node-net .node-icon { background: #115e59; color: #5eead4; }
+  .node-net .node-title { color: #5eead4; }
+
+  .node-cash { background: #1a2e05; border: 1px solid #65a30d; }
+  .node-cash .node-icon { background: #3f6212; color: #bef264; }
+  .node-cash .node-title { color: #bef264; }
+
+  /* Operator badges */
+  .operator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 0;
+  }
+  .op-badge {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #94a3b8;
+  }
+  .op-badge.minus { color: #f87171; border-color: #7f1d1d; background: #1c1111; }
+  .op-badge.equals { color: #a78bfa; border-color: #4c1d95; background: #1a1333; }
+  .op-badge.plus { color: #34d399; border-color: #065f46; background: #0c1f1a; }
+  .op-badge.arrow { color: #67e8f9; border-color: #164e63; background: #0c1e2e; }
+
+  /* Sales Funnel */
+  .funnel-box {
+    background: #1e293b;
+    border: 2px solid #6366f1;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+  }
+  .funnel-box.dtc { border-color: #8b5cf6; }
+  .funnel-box.b2b { border-color: #3b82f6; }
+  .funnel-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #6366f1;
+    margin-bottom: 6px;
+  }
+  .funnel-box.dtc .funnel-label { color: #8b5cf6; }
+  .funnel-box.b2b .funnel-label { color: #3b82f6; }
+  .funnel-sublabel {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 16px;
+  }
+  .funnel-stages {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .funnel-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 8px;
+    padding: 10px 16px;
+    position: relative;
+    transition: transform 0.15s;
+  }
+  .funnel-stage:hover { transform: scale(1.01); }
+  .funnel-stage-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .funnel-stage-name {
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .funnel-stage-desc {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+  .funnel-stage-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .funnel-pct {
+    font-weight: 800;
+    font-size: 16px;
+    min-width: 40px;
+    text-align: right;
+  }
+  .funnel-metric {
+    font-size: 10px;
+    color: #64748b;
+    min-width: 60px;
+    text-align: right;
+  }
+  .funnel-arrow {
+    display: flex;
+    justify-content: center;
+    padding: 2px 0;
+  }
+  .funnel-arrow svg { display: block; }
+
+  /* DTC funnel stage colors */
+  .stage-traffic { background: #1a1033; border: 1px solid #7c3aed; width: 100%; }
+  .stage-traffic .funnel-stage-name, .stage-traffic .funnel-pct { color: #c4b5fd; }
+  .stage-visit { background: #1a1040; border: 1px solid #6366f1; width: 90%; }
+  .stage-visit .funnel-stage-name, .stage-visit .funnel-pct { color: #a5b4fc; }
+  .stage-cart { background: #0c2340; border: 1px solid #2563eb; width: 70%; }
+  .stage-cart .funnel-stage-name, .stage-cart .funnel-pct { color: #93c5fd; }
+  .stage-purchase { background: #0c3a2a; border: 1px solid #059669; width: 50%; }
+  .stage-purchase .funnel-stage-name, .stage-purchase .funnel-pct { color: #6ee7b7; }
+  .stage-repeat { background: #052e16; border: 1px solid #16a34a; width: 35%; }
+  .stage-repeat .funnel-stage-name, .stage-repeat .funnel-pct { color: #86efac; }
+
+  /* B2B funnel stage colors */
+  .stage-lead { background: #0c2340; border: 1px solid #2563eb; width: 100%; }
+  .stage-lead .funnel-stage-name, .stage-lead .funnel-pct { color: #93c5fd; }
+  .stage-sample { background: #0c3040; border: 1px solid #0891b2; width: 80%; }
+  .stage-sample .funnel-stage-name, .stage-sample .funnel-pct { color: #67e8f9; }
+  .stage-trial { background: #0c3a2a; border: 1px solid #059669; width: 60%; }
+  .stage-trial .funnel-stage-name, .stage-trial .funnel-pct { color: #6ee7b7; }
+  .stage-contract { background: #2a1f05; border: 1px solid #d97706; width: 45%; }
+  .stage-contract .funnel-stage-name, .stage-contract .funnel-pct { color: #fcd34d; }
+  .stage-reorder { background: #052e16; border: 1px solid #16a34a; width: 35%; }
+  .stage-reorder .funnel-stage-name, .stage-reorder .funnel-pct { color: #86efac; }
+
+  .cycle-time {
+    display: flex;
+    justify-content: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #334155;
+  }
+  .cycle-badge {
+    background: #1e1b4b;
+    border: 1px solid #6366f1;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #a5b4fc;
+  }
+
+  /* Revenue split */
+  .revenue-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 0;
+  }
+  .rev-channel {
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .rev-channel.wholesale { background: #0c2340; border: 1px solid #2563eb; }
+  .rev-channel.dtc { background: #1a1033; border: 1px solid #8b5cf6; }
+  .rev-channel-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .rev-channel.wholesale .rev-channel-label { color: #60a5fa; }
+  .rev-channel.dtc .rev-channel-label { color: #a78bfa; }
+  .rev-formula {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.6;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+
+  /* Cash Bridge */
+  .cash-bridge {
+    background: #1e293b;
+    border: 2px solid #65a30d;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 0;
+  }
+  .cash-bridge-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #65a30d;
+    margin-bottom: 16px;
+  }
+  .cash-equation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cash-term {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 14px 20px;
+    text-align: center;
+    min-width: 140px;
+  }
+  .cash-term-value {
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .cash-term-label {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .cash-term.starting { border: 1px solid #475569; }
+  .cash-term.starting .cash-term-value { color: #cbd5e1; }
+  .cash-term.net-income { border: 1px solid #0d9488; }
+  .cash-term.net-income .cash-term-value { color: #5eead4; }
+  .cash-term.capex { border: 1px solid #e11d48; }
+  .cash-term.capex .cash-term-value { color: #fda4af; }
+  .cash-term.ending { border: 1px solid #65a30d; }
+  .cash-term.ending .cash-term-value { color: #bef264; }
+  .cash-op {
+    font-size: 22px;
+    font-weight: 800;
+    color: #64748b;
+  }
+
+  /* Projection Timeline */
+  .projection-box {
+    background: #0f172a;
+    border: 2px dashed #65a30d;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 12px;
+  }
+  .projection-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #65a30d;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .projection-timeline {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 100px;
+    padding: 0 20px;
+    margin-bottom: 12px;
+  }
+  .proj-bar {
+    flex: 1;
+    max-width: 60px;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    min-height: 8px;
+    transition: height 0.3s;
+  }
+  .proj-bar.negative { background: #7f1d1d; border: 1px solid #ef4444; border-bottom: none; }
+  .proj-bar.positive { background: #14532d; border: 1px solid #22c55e; border-bottom: none; }
+  .proj-bar.breakeven { background: #1e3a5f; border: 1px solid #3b82f6; border-bottom: none; }
+  .proj-bar-label {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: #64748b;
+    white-space: nowrap;
+  }
+  .timeline-axis {
+    border-top: 2px solid #334155;
+    margin: 20px 20px 0;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+  .timeline-axis span {
+    font-size: 10px;
+    color: #64748b;
+  }
+  .projection-callout {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .callout-badge {
+    background: #14532d;
+    border: 2px solid #22c55e;
+    border-radius: 10px;
+    padding: 12px 24px;
+    text-align: center;
+  }
+  .callout-title {
+    font-weight: 800;
+    font-size: 16px;
+    color: #86efac;
+    margin-bottom: 2px;
+  }
+  .callout-detail {
+    font-size: 12px;
+    color: #6ee7b7;
+  }
+
+  /* Capital Structure Section */
+  .cap-section-label {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin: 8px 0 4px;
+    letter-spacing: -0.3px;
+  }
+  .cap-section-sublabel {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .cap-split {
+    display: grid;
+    grid-template-columns: 1fr 48px 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+  .cap-divider {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .cap-divider-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  .cap-divider-line {
+    width: 2px;
+    flex: 1;
+    background: #334155;
+    border-radius: 1px;
+  }
+
+  .cap-path {
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .cap-path-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .cap-path-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .cap-path-title {
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .cap-path-subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .cap-path-desc {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .cap-mechanic {
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+  .cap-mechanic-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .cap-mechanic-eq {
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    line-height: 1.6;
+  }
+
+  .cap-vars {
+    margin-top: 12px;
+  }
+  .cap-vars-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+    margin-bottom: 8px;
+  }
+  .cap-var-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .cap-var {
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .cap-var-name {
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .cap-var-desc {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  .cap-metrics {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .cap-metrics-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .cap-metric-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .cap-metric-badge {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .cap-metric-explain {
+    font-size: 11px;
+    color: #94a3b8;
+  }
+
+  /* Debt colors */
+  .cap-debt { background: #1a1033; border: 2px solid #7c3aed; }
+  .cap-debt .cap-path-icon { background: #4c1d95; color: #c4b5fd; }
+  .cap-debt .cap-path-title { color: #c4b5fd; }
+  .cap-debt .cap-mechanic-label { color: #a78bfa; }
+  .cap-debt .cap-var-name { color: #c4b5fd; }
+  .cap-debt .cap-metrics-label { color: #a78bfa; }
+  .cap-debt .cap-metric-badge { background: #4c1d95; color: #c4b5fd; }
+
+  /* Equity colors */
+  .cap-equity { background: #0c2340; border: 2px solid #2563eb; }
+  .cap-equity .cap-path-icon { background: #1e40af; color: #93c5fd; }
+  .cap-equity .cap-path-title { color: #93c5fd; }
+  .cap-equity .cap-mechanic-label { color: #60a5fa; }
+  .cap-equity .cap-var-name { color: #93c5fd; }
+  .cap-equity .cap-metrics-label { color: #60a5fa; }
+  .cap-equity .cap-metric-badge { background: #1e40af; color: #93c5fd; }
+
+  /* Decision node */
+  .decision-node {
+    background: #1e293b;
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 16px 24px;
+    text-align: center;
+    margin-top: 12px;
+  }
+  .decision-title {
+    font-weight: 800;
+    font-size: 15px;
+    color: #fcd34d;
+    margin-bottom: 4px;
+  }
+  .decision-detail {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  /* ═══ CHANNEL ECONOMICS (inside funnels) ═══ */
+  .channel-econ {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #334155;
+  }
+  .channel-econ-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+  .channel-econ.dtc .channel-econ-label { color: #a78bfa; }
+  .channel-econ.b2b .channel-econ-label { color: #60a5fa; }
+
+  .econ-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .econ-driver {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 10px;
+  }
+  .econ-driver-name {
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .econ-driver-desc {
+    font-size: 10px;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+  .channel-econ.dtc .econ-driver-name { color: #c4b5fd; }
+  .channel-econ.b2b .econ-driver-name { color: #93c5fd; }
+
+  .econ-formula-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #e2e8f0;
+    line-height: 1.7;
+  }
+  .channel-econ.dtc .econ-formula-box { border-left: 3px solid #8b5cf6; }
+  .channel-econ.b2b .econ-formula-box { border-left: 3px solid #3b82f6; }
+  .econ-formula-comment {
+    color: #475569;
+    font-style: italic;
+  }
+  .econ-formula-highlight {
+    font-weight: 700;
+  }
+  .channel-econ.dtc .econ-formula-highlight { color: #c4b5fd; }
+  .channel-econ.b2b .econ-formula-highlight { color: #93c5fd; }
+
+  .econ-kpi-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .econ-kpi {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .channel-econ.dtc .econ-kpi { background: #2e1065; color: #c4b5fd; border: 1px solid #7c3aed; }
+  .channel-econ.b2b .econ-kpi { background: #172554; color: #93c5fd; border: 1px solid #2563eb; }
+
+  /* ═══ S&OP / DEMAND-TO-PRODUCTION BRIDGE ═══ */
+  .sop-section {
+    background: #1e293b;
+    border: 2px solid #0891b2;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 0;
+  }
+  .sop-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .sop-header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #164e63;
+    color: #67e8f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .sop-header-title {
+    font-weight: 800;
+    font-size: 17px;
+    color: #67e8f9;
+  }
+  .sop-header-subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .sop-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 20px;
+    padding-left: 52px;
+    font-style: italic;
+  }
+
+  /* SKU Demand Forecast Table */
+  .sku-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .sku-table th {
+    text-align: left;
+    padding: 6px 8px;
+    color: #67e8f9;
+    font-weight: 700;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #164e63;
+  }
+  .sku-table td {
+    padding: 7px 8px;
+    color: #cbd5e1;
+    border-bottom: 1px solid #0f172a;
+  }
+  .sku-table tr:last-child td { border-bottom: none; }
+  .sku-table .sku-name { font-weight: 600; color: #e2e8f0; }
+  .sku-table .sku-placeholder { color: #475569; font-style: italic; }
+  .sku-table .sku-formula-col {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .sku-table .sku-highlight {
+    color: #67e8f9;
+    font-weight: 700;
+  }
+  .sku-group-header td {
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0891b2;
+    padding-top: 12px;
+    border-bottom: 1px solid #164e63;
+  }
+  .sku-total-row td {
+    border-top: 2px solid #164e63;
+    font-weight: 700;
+    color: #67e8f9;
+    padding-top: 10px;
+  }
+
+  /* Production Schedule */
+  .prod-schedule {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .prod-schedule-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #0891b2;
+    margin-bottom: 14px;
+  }
+  .prod-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .prod-block {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .prod-block-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #67e8f9;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .prod-block-title-icon {
+    font-size: 14px;
+  }
+  .prod-formula {
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #e2e8f0;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    line-height: 1.6;
+    border-left: 3px solid #0891b2;
+  }
+  .prod-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .prod-input {
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #0f172a;
+    border: 1px solid #334155;
+  }
+  .prod-input-name {
+    font-weight: 700;
+    color: #67e8f9;
+  }
+  .prod-input-desc {
+    color: #94a3b8;
+    margin-left: 2px;
+  }
+
+  /* Unit Cost Waterfall */
+  .unit-cost-section {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .unit-cost-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #0891b2;
+    margin-bottom: 12px;
+  }
+  .unit-cost-formula {
+    font-size: 13px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #e2e8f0;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 12px 14px;
+    line-height: 1.8;
+    border-left: 3px solid #0891b2;
+    margin-bottom: 14px;
+  }
+  .unit-cost-formula .formula-comment {
+    color: #475569;
+    font-style: italic;
+  }
+  .unit-cost-formula .formula-highlight {
+    color: #67e8f9;
+    font-weight: 700;
+  }
+
+  /* MOQ / Portfolio Analysis */
+  .moq-section {
+    background: #1a1033;
+    border: 2px solid #7c3aed;
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .moq-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #a78bfa;
+    margin-bottom: 6px;
+  }
+  .moq-sublabel {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 14px;
+  }
+  .moq-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .moq-card {
+    background: #0f172a;
+    border: 1px solid #4c1d95;
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .moq-card-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .moq-card-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #c4b5fd;
+    margin-bottom: 4px;
+  }
+  .moq-card-desc {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+  .moq-card-formula {
+    font-size: 11px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #e2e8f0;
+    background: rgba(0,0,0,0.3);
+    border-radius: 4px;
+    padding: 6px 8px;
+    margin-top: 8px;
+    line-height: 1.5;
+    border-left: 2px solid #7c3aed;
+  }
+
+  /* ═══ FIXED COST ALLOCATION (ABC) ═══ */
+  .abc-section {
+    background: #1e293b;
+    border: 2px solid #d97706;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 0;
+  }
+  .abc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .abc-header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #92400e;
+    color: #fcd34d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .abc-header-title {
+    font-weight: 800;
+    font-size: 17px;
+    color: #fcd34d;
+  }
+  .abc-header-subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .abc-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 20px;
+    padding-left: 52px;
+    font-style: italic;
+  }
+
+  .abc-pool-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .abc-pool {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px;
+    transition: border-color 0.15s;
+  }
+  .abc-pool:hover { border-color: #d97706; }
+  .abc-pool.full-width { grid-column: 1 / -1; }
+  .abc-pool-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .abc-pool-icon {
+    font-size: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #451a03;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .abc-pool-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #fcd34d;
+  }
+
+  .abc-alloc-bar {
+    display: flex;
+    gap: 4px;
+    height: 14px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .abc-alloc-seg {
+    border-radius: 2px;
+    min-width: 12px;
+    position: relative;
+  }
+  .abc-alloc-seg.dtc { background: #7c3aed; }
+  .abc-alloc-seg.ws { background: #2563eb; }
+  .abc-alloc-seg.prod { background: #c2410c; }
+  .abc-alloc-seg.corp { background: #475569; }
+
+  .abc-alloc-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .abc-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #94a3b8;
+  }
+  .abc-legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .abc-legend-dot.dtc { background: #7c3aed; }
+  .abc-legend-dot.ws { background: #2563eb; }
+  .abc-legend-dot.prod { background: #c2410c; }
+  .abc-legend-dot.corp { background: #475569; }
+
+  .abc-driver {
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+  .abc-driver-label {
+    font-weight: 700;
+    color: #d97706;
+  }
+
+  /* Channel P&L Summary */
+  .channel-pl {
+    background: #0f172a;
+    border: 2px solid #d97706;
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .channel-pl-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #d97706;
+    margin-bottom: 14px;
+  }
+  .channel-pl-grid {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr 1fr;
+    gap: 0;
+    font-size: 12px;
+  }
+  .channel-pl-grid .pl-header {
+    font-weight: 700;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 6px 10px;
+    border-bottom: 2px solid #334155;
+  }
+  .channel-pl-grid .pl-header.col-dtc { color: #c4b5fd; }
+  .channel-pl-grid .pl-header.col-ws { color: #93c5fd; }
+  .channel-pl-grid .pl-header.col-total { color: #fcd34d; }
+  .channel-pl-grid .pl-row-label {
+    padding: 8px 10px;
+    color: #94a3b8;
+    border-bottom: 1px solid #1e293b;
+    font-weight: 600;
+  }
+  .channel-pl-grid .pl-cell {
+    padding: 8px 10px;
+    color: #cbd5e1;
+    text-align: right;
+    border-bottom: 1px solid #1e293b;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+  }
+  .channel-pl-grid .pl-cell.placeholder { color: #475569; font-style: italic; }
+  .channel-pl-grid .pl-total-label {
+    padding: 10px 10px 8px;
+    font-weight: 800;
+    color: #fcd34d;
+    border-top: 2px solid #d97706;
+  }
+  .channel-pl-grid .pl-total-cell {
+    padding: 10px 10px 8px;
+    text-align: right;
+    font-weight: 800;
+    border-top: 2px solid #d97706;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+  }
+  .channel-pl-grid .pl-total-cell.dtc { color: #c4b5fd; }
+  .channel-pl-grid .pl-total-cell.ws { color: #93c5fd; }
+  .channel-pl-grid .pl-total-cell.total { color: #fcd34d; }
+
+  /* COGS Expanded Breakdown */
+  .cogs-breakdown {
+    background: #1e293b;
+    border: 2px solid #c2410c;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 0;
+  }
+  .cogs-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .cogs-header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #9a3412;
+    color: #fdba74;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .cogs-header-title {
+    font-weight: 800;
+    font-size: 17px;
+    color: #fdba74;
+  }
+  .cogs-header-subtitle {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .cogs-note {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 20px;
+    padding-left: 52px;
+    font-style: italic;
+  }
+  .cogs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .cogs-category {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    transition: border-color 0.15s;
+  }
+  .cogs-category:hover { border-color: #c2410c; }
+  .cogs-category.full-width {
+    grid-column: 1 / -1;
+  }
+  .cogs-cat-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cogs-cat-icon {
+    font-size: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #431407;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cogs-cat-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #fdba74;
+  }
+  .cogs-cat-pct {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9a3412;
+    background: #431407;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .cogs-formula {
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #e2e8f0;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+    border-left: 3px solid #c2410c;
+  }
+  .cogs-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cogs-input {
+    font-size: 10px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #1e293b;
+    border: 1px solid #334155;
+  }
+  .cogs-input-name {
+    font-weight: 700;
+    color: #fdba74;
+  }
+  .cogs-input-desc {
+    color: #94a3b8;
+    margin-left: 2px;
+  }
+  .cogs-total {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 2px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .cogs-total-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fdba74;
+  }
+  .cogs-total-formula {
+    font-size: 12px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    color: #94a3b8;
+  }
+
+  .watermark {
+    margin-top: 40px;
+    font-size: 11px;
+    color: #334155;
+  }
+</style>
+</head>
+<body>
+
+<h1>Barton Springs Mill — Financial Model Flow</h1>
+<div class="company-context">Famora Acquisition Target — Wasson Enterprise</div>
+<p class="subtitle">Demand Channels → Revenue → Gross Margin → EBITDA → Net Income → Cash</p>
+
+<div class="flowchart">
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 1: DUAL SALES FUNNELS                  -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <div class="dual-funnel">
+
+    <!-- DTC FUNNEL -->
+    <div class="funnel-box dtc">
+      <div class="funnel-label">DTC E-Commerce Funnel</div>
+      <div class="funnel-sublabel">Shopify storefront — organic search, paid, social, email</div>
+      <div class="funnel-stages">
+        <div class="funnel-stage stage-traffic">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Site Traffic</div>
+            <div class="funnel-stage-desc">Monthly unique visitors</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-metric">Sessions/mo</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-visit">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Product View</div>
+            <div class="funnel-stage-desc">Browse catalog / PDP engagement</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">~40%</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-cart">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Add to Cart</div>
+            <div class="funnel-stage-desc">Cart creation rate</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">~8%</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-purchase">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Purchase</div>
+            <div class="funnel-stage-desc">Checkout conversion × AOV</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">~3%</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-repeat">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Repeat / Subscribe</div>
+            <div class="funnel-stage-desc">Reorder & subscription retention</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">~25%</div>
+          </div>
+        </div>
+      </div>
+      <div class="cycle-time">
+        <div class="cycle-badge">LTV = AOV × Purchase Frequency × Avg Lifespan</div>
+      </div>
+
+      <!-- DTC CHANNEL ECONOMICS -->
+      <div class="channel-econ dtc">
+        <div class="channel-econ-label">DTC Channel Economics — Cost to Acquire & Serve</div>
+        <div class="econ-grid">
+          <div class="econ-driver">
+            <div class="econ-driver-name">Paid Ads (Meta, Google)</div>
+            <div class="econ-driver-desc">Performance marketing spend that drives top-of-funnel traffic. Scales directly with volume.</div>
+          </div>
+          <div class="econ-driver">
+            <div class="econ-driver-name">Content / SEO</div>
+            <div class="econ-driver-desc">Recipes, education (Wheat Cheat Sheet), blog, photography. Semi-fixed — builds organic over time.</div>
+          </div>
+          <div class="econ-driver">
+            <div class="econ-driver-name">Email / Retention Platform</div>
+            <div class="econ-driver-desc">Klaviyo or similar — campaigns, flows, subscription nurture. Cost scales with list size.</div>
+          </div>
+          <div class="econ-driver">
+            <div class="econ-driver-name">Shopify / Tech Stack</div>
+            <div class="econ-driver-desc">Platform fees, Recharge (subscriptions), Judge.me (reviews), payment processing.</div>
+          </div>
+        </div>
+        <div class="econ-formula-box">
+          <span class="econ-formula-highlight">total_dtc_channel_cost</span> = paid_ad_spend + content_spend + email_platform + tech_stack_fees<br>
+          <span class="econ-formula-highlight">CAC</span> = total_dtc_channel_cost / new_customers_acquired&nbsp;&nbsp;<span class="econ-formula-comment">// blended across paid + organic</span><br>
+          <span class="econ-formula-highlight">CAC_payback_months</span> = CAC / (avg_monthly_revenue_per_customer × gross_margin_pct)<br>
+          <span class="econ-formula-highlight">LTV:CAC ratio</span> = LTV × gross_margin_pct / CAC&nbsp;&nbsp;<span class="econ-formula-comment">// target ≥ 3:1</span><br>
+          <br>
+          <span class="econ-formula-comment">// For COGS: variable channel cost per order =</span><br>
+          <span class="econ-formula-highlight">dtc_acq_cost_per_order</span> = paid_ad_spend / dtc_orders&nbsp;&nbsp;<span class="econ-formula-comment">// for paid-acquired orders</span><br>
+          <span class="econ-formula-highlight">payment_processing</span> = order_value × processing_pct&nbsp;&nbsp;<span class="econ-formula-comment">// ~2.9% + $0.30</span>
+        </div>
+        <div class="econ-kpi-row">
+          <div class="econ-kpi">CAC</div>
+          <div class="econ-kpi">LTV:CAC</div>
+          <div class="econ-kpi">CAC Payback</div>
+          <div class="econ-kpi">ROAS</div>
+          <div class="econ-kpi">Organic %</div>
+          <div class="econ-kpi">Subscription %</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="funnel-divider">
+      <div class="funnel-divider-line"></div>
+      <div class="funnel-divider-label">AND</div>
+      <div class="funnel-divider-line"></div>
+    </div>
+
+    <!-- B2B WHOLESALE FUNNEL -->
+    <div class="funnel-box b2b">
+      <div class="funnel-label">B2B Wholesale Pipeline</div>
+      <div class="funnel-sublabel">Bakeries, restaurants, grocery, distributors — relationship-driven</div>
+      <div class="funnel-stages">
+        <div class="funnel-stage stage-lead">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Lead / Inquiry</div>
+            <div class="funnel-stage-desc">Inbound or outreach — initial interest</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">10%</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-sample">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Sample Sent</div>
+            <div class="funnel-stage-desc">Product samples shipped for testing</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">25%</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-trial">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Trial Order</div>
+            <div class="funnel-stage-desc">First paid order — product validation</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">50%</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-contract">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Standing Order</div>
+            <div class="funnel-stage-desc">Recurring schedule — weekly/biweekly</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">75%</div>
+          </div>
+        </div>
+        <div class="funnel-arrow"><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 0 L8 6 M4 4 L8 10 L12 4" stroke="#475569" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="funnel-stage stage-reorder">
+          <div class="funnel-stage-left">
+            <div class="funnel-stage-name">Scaled Account</div>
+            <div class="funnel-stage-desc">Expanded product mix / volume growth</div>
+          </div>
+          <div class="funnel-stage-right">
+            <div class="funnel-pct">90%</div>
+          </div>
+        </div>
+      </div>
+      <div class="cycle-time">
+        <div class="cycle-badge">Lead → Standing Order: ~60–90 days typical</div>
+      </div>
+
+      <!-- B2B CHANNEL ECONOMICS -->
+      <div class="channel-econ b2b">
+        <div class="channel-econ-label">Wholesale Channel Economics — Cost to Acquire & Maintain</div>
+        <div class="econ-grid">
+          <div class="econ-driver">
+            <div class="econ-driver-name">Samples & Trial Product</div>
+            <div class="econ-driver-desc">Free product sent during sales process. Real production cost — grain, milling, packaging, freight.</div>
+          </div>
+          <div class="econ-driver">
+            <div class="econ-driver-name">Trade Shows / Conferences</div>
+            <div class="econ-driver-desc">Booth, travel, product for tasting. High per-event cost but generates bulk leads.</div>
+          </div>
+          <div class="econ-driver">
+            <div class="econ-driver-name">Sales Rep Time & Travel</div>
+            <div class="econ-driver-desc">Account management hours, on-site visits, relationship building. Biggest ongoing cost.</div>
+          </div>
+          <div class="econ-driver">
+            <div class="econ-driver-name">Slotting / Promo Fees</div>
+            <div class="econ-driver-desc">Retailer placement fees, intro discounts, co-op advertising. Varies by channel (grocery vs. bakery).</div>
+          </div>
+        </div>
+        <div class="econ-formula-box">
+          <span class="econ-formula-highlight">total_ws_channel_cost</span> = samples_cost + trade_show_cost + sales_labor + slotting_fees<br>
+          <span class="econ-formula-highlight">cost_to_acquire_account</span> = total_ws_channel_cost / new_accounts_closed<br>
+          <span class="econ-formula-highlight">acq_payback_months</span> = cost_to_acquire / (monthly_account_revenue × gross_margin_pct)<br>
+          <span class="econ-formula-highlight">account_LTV</span> = monthly_revenue × avg_account_lifespan_months × gross_margin_pct<br>
+          <br>
+          <span class="econ-formula-comment">// For COGS: amortize acquisition cost over account lifetime</span><br>
+          <span class="econ-formula-highlight">ws_acq_cost_per_lb</span> = cost_to_acquire / (monthly_volume_lbs × avg_account_lifespan)<br>
+          <span class="econ-formula-comment">// Ongoing: sales rep cost allocated per account per period</span><br>
+          <span class="econ-formula-highlight">ws_maintenance_per_account</span> = sales_rep_hours[acct] × loaded_labor_rate
+        </div>
+        <div class="econ-kpi-row">
+          <div class="econ-kpi">Cost to Acquire</div>
+          <div class="econ-kpi">Payback Months</div>
+          <div class="econ-kpi">Account LTV</div>
+          <div class="econ-kpi">LTV:CAC</div>
+          <div class="econ-kpi">Rev/Rep</div>
+          <div class="econ-kpi">Churn Rate</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 2: WHOLESALE PIPELINE TABLE            -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <div class="connector">
+    <svg width="24" height="32" viewBox="0 0 24 32"><path d="M12 0 L12 24 M6 18 L12 26 L18 18" stroke="#3b82f6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="pipeline-box">
+    <div class="pipeline-label">Wholesale Account Pipeline</div>
+    <table class="pipeline-table">
+      <thead>
+        <tr>
+          <th>Account</th>
+          <th>Channel</th>
+          <th>Product Mix</th>
+          <th>Volume (lbs/mo)</th>
+          <th>Avg $/lb</th>
+          <th>Monthly Rev</th>
+          <th>Prob.</th>
+          <th>Weighted Rev</th>
+          <th>Stage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="placeholder">Account Name 0</td>
+          <td class="placeholder">Bakery</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+        </tr>
+        <tr>
+          <td class="placeholder">Account Name 1</td>
+          <td class="placeholder">Restaurant</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+        </tr>
+        <tr>
+          <td class="placeholder">Account Name 2</td>
+          <td class="placeholder">Distributor</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+          <td class="placeholder">—</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="summary-row">
+      <div class="summary-badge">Σ Weighted Monthly Revenue</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 3A: DEMAND FORECAST — What do customers want? -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <div class="connector">
+    <svg width="24" height="32" viewBox="0 0 24 32"><path d="M12 0 L12 24 M6 18 L12 26 L18 18" stroke="#0891b2" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="sop-section">
+    <div class="sop-header">
+      <div class="sop-header-icon">📋</div>
+      <div>
+        <div class="sop-header-title">Demand Forecast — Units & Timing by SKU</div>
+        <div class="sop-header-subtitle">Both funnels consolidated into a single demand signal: how many units of each SKU, in which periods?</div>
+      </div>
+    </div>
+    <div class="sop-note">This is the "what" — what customers want, by SKU, by period, by channel. It sets the production target. Revenue is calculated here (units × price). Agents: this table is the input to the Production Plan below.</div>
+
+    <!-- SKU DEMAND FORECAST TABLE -->
+    <table class="sku-table">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Grain Type</th>
+          <th>Bag Sizes</th>
+          <th>WS Units/mo</th>
+          <th>DTC Units/mo</th>
+          <th>Total Units</th>
+          <th>Total lbs</th>
+          <th>Avg $/unit</th>
+          <th>Revenue</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="sku-group-header"><td colspan="9">Hard Wheat / Bread Flours</td></tr>
+        <tr>
+          <td class="sku-name">Turkey Red Bread Flour</td>
+          <td>Hard Red Winter</td>
+          <td class="sku-placeholder">2lb / 25lb</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+        </tr>
+        <tr>
+          <td class="sku-name">High-Extraction Bread</td>
+          <td>Hard Red Winter</td>
+          <td class="sku-placeholder">2lb / 25lb</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+        </tr>
+        <tr class="sku-group-header"><td colspan="9">Soft Wheat / Pastry Flours</td></tr>
+        <tr>
+          <td class="sku-name">Pastry Flour</td>
+          <td>Soft Red Winter</td>
+          <td class="sku-placeholder">2lb / 25lb</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+        </tr>
+        <tr class="sku-group-header"><td colspan="9">Corn Products</td></tr>
+        <tr>
+          <td class="sku-name">Stone-Ground Cornmeal</td>
+          <td>Heirloom Corn</td>
+          <td class="sku-placeholder">2lb / 25lb</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+        </tr>
+        <tr class="sku-group-header"><td colspan="9">Ancient Grains & Specialty</td></tr>
+        <tr>
+          <td class="sku-name">Rye Flour</td>
+          <td>Rye</td>
+          <td class="sku-placeholder">2lb / 25lb</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+        </tr>
+        <tr>
+          <td class="sku-name">Spelt Flour</td>
+          <td>Spelt</td>
+          <td class="sku-placeholder">2lb / 25lb</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+        </tr>
+        <tr class="sku-group-header"><td colspan="9">Whole Berries & Other</td></tr>
+        <tr>
+          <td class="sku-name">Wheat Berries</td>
+          <td>Various</td>
+          <td class="sku-placeholder">2lb / 25lb</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+        </tr>
+        <tr class="sku-total-row">
+          <td colspan="3">Total — All SKUs</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-placeholder">—</td>
+          <td class="sku-highlight">Σ Units</td>
+          <td class="sku-highlight">Σ lbs</td>
+          <td></td>
+          <td class="sku-highlight">Σ Revenue</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap;">
+      <div class="cycle-badge" style="border-color:#0891b2;background:#0c2a33;">Revenue = Σ units[sku] × price[sku] — summed across all SKUs and channels</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 3B: PRODUCTION PLAN — Can we make it?          -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <div class="connector">
+    <svg width="24" height="32" viewBox="0 0 24 32"><path d="M12 0 L12 24 M6 18 L12 26 L18 18" stroke="#0891b2" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="sop-section" style="border-color:#c2410c;">
+    <div class="sop-header">
+      <div class="sop-header-icon" style="background:#9a3412;color:#fdba74;">🏭</div>
+      <div>
+        <div class="sop-header-title" style="color:#fdba74;">Production Plan — Batch Scheduling & Costing</div>
+        <div class="sop-header-subtitle">Takes the demand forecast and works through: Can we make this? In what sequence? At what cost per unit?</div>
+      </div>
+    </div>
+    <div class="sop-note">This is the "how" and "how much." Every SKU's unit cost depends on batch size and changeover overhead. This section is where you discover which SKUs are expensive to produce and why. Agents: this is a batch-process scheduling model — grain type determines job grouping.</div>
+
+    <div class="prod-grid">
+
+      <!-- BATCH SIZING -->
+      <div class="prod-block">
+        <div class="prod-block-title"><span class="prod-block-title-icon">⚖️</span> Batch Sizing by SKU</div>
+        <div class="prod-formula" style="border-left-color:#c2410c;">
+          batch_size_lbs[sku] = demand_lbs[sku] / runs_per_period[sku]<br>
+          batches_needed[sku] = ceil(demand_lbs[sku] / batch_size_lbs[sku])<br>
+          grain_needed[sku] = demand_lbs[sku] / extraction_rate[grain]
+        </div>
+        <div class="prod-inputs">
+          <div class="prod-input"><span class="prod-input-name">demand_lbs[sku]</span><span class="prod-input-desc">— from Demand Forecast above</span></div>
+          <div class="prod-input"><span class="prod-input-name">batch_size_lbs</span><span class="prod-input-desc">— target run size (hopper/silo constrained)</span></div>
+          <div class="prod-input"><span class="prod-input-name">min_batch_lbs</span><span class="prod-input-desc">— minimum economical run size</span></div>
+          <div class="prod-input"><span class="prod-input-name">extraction_rate[grain]</span><span class="prod-input-desc">— flour out / grain in (~70-85%)</span></div>
+        </div>
+      </div>
+
+      <!-- CHANGEOVER / JOB CHANGE -->
+      <div class="prod-block">
+        <div class="prod-block-title"><span class="prod-block-title-icon">🔄</span> Job Changeover Cost</div>
+        <div class="prod-formula" style="border-left-color:#c2410c;">
+          changeover_time[job] = cleanout_hrs + stone_adjust_hrs[grain]<br>
+          changeover_cost[job] = changeover_time × (labor_rate + opportunity_cost_per_hr)<br>
+          opportunity_cost_per_hr = avg_margin_per_lb × throughput_lbs_per_hr
+        </div>
+        <div class="prod-inputs">
+          <div class="prod-input"><span class="prod-input-name">cleanout_hrs</span><span class="prod-input-desc">— purge between grain types</span></div>
+          <div class="prod-input"><span class="prod-input-name">stone_adjust_hrs</span><span class="prod-input-desc">— gap reset for grain hardness</span></div>
+          <div class="prod-input"><span class="prod-input-name">sequencing_strategy</span><span class="prod-input-desc">— group similar grains to reduce changes</span></div>
+          <div class="prod-input"><span class="prod-input-name">opportunity_cost_per_hr</span><span class="prod-input-desc">— margin lost while changing over</span></div>
+        </div>
+      </div>
+
+      <!-- MILL CAPACITY -->
+      <div class="prod-block">
+        <div class="prod-block-title"><span class="prod-block-title-icon">⏱️</span> Mill Capacity & Utilization</div>
+        <div class="prod-formula" style="border-left-color:#c2410c;">
+          available_hrs = shifts × hrs_per_shift × operating_days<br>
+          productive_hrs = available − changeover − maintenance<br>
+          max_output_lbs = productive_hrs × num_mills × throughput_lbs_per_hr<br>
+          utilization_pct = (milling_hrs / available_hrs)
+        </div>
+        <div class="prod-inputs">
+          <div class="prod-input"><span class="prod-input-name">shifts_per_day</span><span class="prod-input-desc">— 1, 2, or 3 shift operation</span></div>
+          <div class="prod-input"><span class="prod-input-name">num_mills</span><span class="prod-input-desc">— stone mills currently online</span></div>
+          <div class="prod-input"><span class="prod-input-name">throughput_lbs_per_hr[grain]</span><span class="prod-input-desc">— varies by grain hardness</span></div>
+          <div class="prod-input"><span class="prod-input-name">maintenance_hrs</span><span class="prod-input-desc">— scheduled downtime per period</span></div>
+        </div>
+      </div>
+
+      <!-- UNIT COST BUILD-UP -->
+      <div class="prod-block">
+        <div class="prod-block-title"><span class="prod-block-title-icon">💲</span> Unit Cost Build-Up per SKU</div>
+        <div class="prod-formula" style="border-left-color:#c2410c;">
+          <span style="color:#fdba74;font-weight:700;">unit_cost[sku]</span> =<br>
+          &nbsp;&nbsp;grain_cost_per_lb / extraction_rate&nbsp;&nbsp;<span style="color:#475569;">// raw material</span><br>
+          + milling_labor / lbs_in_batch&nbsp;&nbsp;<span style="color:#475569;">// labor per lb</span><br>
+          + <span style="color:#f87171;">changeover_cost / batch_size_lbs</span>&nbsp;&nbsp;<span style="color:#475569;">// THE LEVER</span><br>
+          + energy_cost / lbs_in_batch&nbsp;&nbsp;<span style="color:#475569;">// utilities</span><br>
+          + packaging_cost_per_unit[bag_size]&nbsp;&nbsp;<span style="color:#475569;">// bag + label</span><br>
+          + quality_cost_per_batch / batch_size&nbsp;&nbsp;<span style="color:#475569;">// testing</span>
+        </div>
+        <div class="prod-inputs">
+          <div class="prod-input"><span class="prod-input-name" style="color:#f87171;">changeover_cost / batch_size</span><span class="prod-input-desc">— THIS is why batch size matters</span></div>
+          <div class="prod-input"><span class="prod-input-name">grain_cost_per_lb[grain]</span><span class="prod-input-desc">— organic heritage premium varies</span></div>
+          <div class="prod-input"><span class="prod-input-name">packaging_cost[bag_size]</span><span class="prod-input-desc">— 2lb vs 25lb vs 50lb</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PRODUCTION COST SUMMARY -->
+    <div class="unit-cost-section" style="margin-top:16px;">
+      <div class="unit-cost-label">Production Cost Summary — Feeds COGS</div>
+      <div class="unit-cost-formula">
+        <span class="formula-highlight">Total Production Cost</span> = Σ unit_cost[sku] × volume[sku]&nbsp;&nbsp;<span class="formula-comment">// across all SKUs</span><br>
+        <br>
+        <span class="formula-comment">// This is the "make it" cost. Fulfillment/distribution costs are added in the P&L below.</span><br>
+        <span class="formula-comment">// Grain procurement, milling labor, changeover, energy, packaging, QA — all embedded in unit_cost.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 3C: S&OP BALANCE CHECK — The Feedback Loop     -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <div class="connector">
+    <svg width="24" height="32" viewBox="0 0 24 32"><path d="M12 0 L12 24 M6 18 L12 26 L18 18" stroke="#f59e0b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div class="decision-node" style="border-color:#f59e0b;padding:24px;">
+    <div class="decision-title" style="font-size:16px;margin-bottom:12px;">S&OP Balance Check — Does the Plan Work?</div>
+    <div class="decision-detail" style="font-size:13px;color:#cbd5e1;margin-bottom:16px;">
+      The demand forecast and production plan must reconcile. Loop until balanced:
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;text-align:left;">
+      <div style="background:#14532d;border:1px solid #22c55e;border-radius:8px;padding:14px;">
+        <div style="font-weight:700;color:#86efac;font-size:13px;margin-bottom:4px;">✅ Demand ≤ Capacity</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.5;">Plan is feasible. Unit costs are acceptable. Proceed to P&L with balanced Revenue + COGS.</div>
+      </div>
+      <div style="background:#451a03;border:1px solid #d97706;border-radius:8px;padding:14px;">
+        <div style="font-weight:700;color:#fcd34d;font-size:13px;margin-bottom:4px;">⚠️ Demand &gt; Capacity</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.5;">Options: add shifts, add mills (CapEx), constrain low-margin SKUs, or accept lost sales. <strong style="color:#fcd34d;">Loop back</strong> to Demand Forecast or Production Plan.</div>
+      </div>
+      <div style="background:#4a1d2e;border:1px solid #e11d48;border-radius:8px;padding:14px;">
+        <div style="font-weight:700;color:#fda4af;font-size:13px;margin-bottom:4px;">🔴 Unit Costs Break Pricing</div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.5;">Some SKUs cost more to produce than they sell for. Raise prices, enforce MOQs, increase batch sizes, or sunset. <strong style="color:#fda4af;">Loop back</strong> to Demand Forecast.</div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #334155;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:left;">
+        <div style="background:#0f172a;border:1px solid #4c1d95;border-radius:8px;padding:12px;">
+          <div style="font-size:12px;font-weight:700;color:#c4b5fd;margin-bottom:4px;">🟢 Profitable at Scale</div>
+          <div style="font-size:10px;color:#94a3b8;line-height:1.4;">High volume, large batches. Cash engine. Max throughput.</div>
+          <div style="font-size:10px;font-family:'SF Mono',monospace;color:#a78bfa;margin-top:6px;padding:4px 6px;background:rgba(0,0,0,0.3);border-radius:4px;">margin[sku] ≥ target AND batch ≥ min_efficient</div>
+        </div>
+        <div style="background:#0f172a;border:1px solid #4c1d95;border-radius:8px;padding:12px;">
+          <div style="font-size:12px;font-weight:700;color:#fcd34d;margin-bottom:4px;">🟡 Needs MOQ</div>
+          <div style="font-size:10px;color:#94a3b8;line-height:1.4;">Changeover erodes margin at low volume. Set MOQ floor.</div>
+          <div style="font-size:10px;font-family:'SF Mono',monospace;color:#fcd34d;margin-top:6px;padding:4px 6px;background:rgba(0,0,0,0.3);border-radius:4px;">MOQ = changeover_cost / (price − var_cost)</div>
+        </div>
+        <div style="background:#0f172a;border:1px solid #4c1d95;border-radius:8px;padding:12px;">
+          <div style="font-size:12px;font-weight:700;color:#fda4af;margin-bottom:4px;">🔴 Loss Leader / Sunset</div>
+          <div style="font-size:10px;color:#94a3b8;line-height:1.4;">Negative contribution even at max realistic demand. Decide: brand value vs. cash drain.</div>
+          <div style="font-size:10px;font-family:'SF Mono',monospace;color:#fda4af;margin-top:6px;padding:4px 6px;background:rgba(0,0,0,0.3);border-radius:4px;">contribution[sku] &lt; 0 → price up, keep, or cut</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- SECTION 4: P&L WATERFALL — From the Balanced Plan      -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+
+  <div class="connector">
+    <svg width="24" height="32" viewBox="0 0 24 32"><path d="M12 0 L12 24 M6 18 L12 26 L18 18" stroke="#22c55e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div style="text-align:center;margin-bottom:12px;">
+    <div class="op-badge" style="color:#86efac;border-color:#16a34a;background:#052e16;font-size:12px;padding:6px 16px;">Balanced S&OP Plan → Revenue and COGS are now known quantities</div>
+  </div>
+
+  <!-- REVENUE -->
+  <div class="node node-revenue">
+    <div class="node-icon">📈</div>
+    <div class="node-content">
+      <div class="node-title">Revenue</div>
+      <div class="node-detail">From the balanced demand forecast — Σ units[sku] × price[sku] across all channels and periods</div>
+      <div class="revenue-split" style="margin-top:10px;">
+        <div class="rev-channel wholesale">
+          <div class="rev-channel-label">Wholesale</div>
+          <div class="rev-formula">Σ ws_units[sku] × ws_price[sku]<br>Net of distributor margin where applicable</div>
+        </div>
+        <div class="rev-channel dtc">
+          <div class="rev-channel-label">DTC / E-Commerce</div>
+          <div class="rev-formula">Σ dtc_units[sku] × retail_price[sku]<br>+ subscription_units × MRR/sub</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="operator">
+    <div class="op-badge minus">− Less</div>
+  </div>
+
+  <!-- COGS — Now a summary referencing the Production Plan -->
+  <div class="cogs-breakdown">
+    <div class="cogs-header">
+      <div class="cogs-header-icon">⚙️</div>
+      <div>
+        <div class="cogs-header-title">COGS — Cost of Goods Sold</div>
+        <div class="cogs-header-subtitle">Production costs (from Production Plan above) + fulfillment & distribution costs to deliver</div>
+      </div>
+    </div>
+
+    <div class="cogs-grid">
+
+      <!-- PRODUCTION COST (from plan) -->
+      <div class="cogs-category full-width">
+        <div class="cogs-cat-header">
+          <div class="cogs-cat-icon">🏭</div>
+          <div class="cogs-cat-name">Production Cost — From Balanced Plan</div>
+          <div class="cogs-cat-pct">~60-70% of COGS</div>
+        </div>
+        <div class="cogs-formula">
+          Σ unit_cost[sku] × volume[sku]<br>
+          <span style="color:#475569;font-style:italic;">// unit_cost includes: grain, milling labor, changeover (amortized), energy, packaging, QA</span><br>
+          <span style="color:#475569;font-style:italic;">// All detail lives in the Production Plan — this is the rolled-up number</span>
+        </div>
+      </div>
+
+      <!-- DTC FULFILLMENT -->
+      <div class="cogs-category">
+        <div class="cogs-cat-header">
+          <div class="cogs-cat-icon">🚚</div>
+          <div class="cogs-cat-name">DTC Fulfillment</div>
+          <div class="cogs-cat-pct">Variable per order</div>
+        </div>
+        <div class="cogs-formula">
+          dtc_orders × (pick_pack_cost + shipping_cost)<br>
+          + box_materials × dtc_orders<br>
+          + returns_pct × return_processing_cost
+        </div>
+        <div class="cogs-inputs">
+          <div class="cogs-input"><span class="cogs-input-name">pick_pack_cost</span><span class="cogs-input-desc">— labor per order</span></div>
+          <div class="cogs-input"><span class="cogs-input-name">shipping_cost</span><span class="cogs-input-desc">— carrier rate (weight/zone)</span></div>
+          <div class="cogs-input"><span class="cogs-input-name">returns_pct</span><span class="cogs-input-desc">— ~1-2% for food</span></div>
+        </div>
+      </div>
+
+      <!-- WHOLESALE DISTRIBUTION -->
+      <div class="cogs-category">
+        <div class="cogs-cat-header">
+          <div class="cogs-cat-icon">🏪</div>
+          <div class="cogs-cat-name">Wholesale Distribution</div>
+          <div class="cogs-cat-pct">Variable per account</div>
+        </div>
+        <div class="cogs-formula">
+          Σ wholesale_lbs[zone] × freight_per_lb[zone]<br>
+          + pallet_cost × pallets_shipped<br>
+          + distributor_margin_pct × distributor_rev
+        </div>
+        <div class="cogs-inputs">
+          <div class="cogs-input"><span class="cogs-input-name">freight_per_lb[zone]</span><span class="cogs-input-desc">— outbound delivery cost</span></div>
+          <div class="cogs-input"><span class="cogs-input-name">distributor_margin_pct</span><span class="cogs-input-desc">— distributor cut (~20-30%)</span></div>
+          <div class="cogs-input"><span class="cogs-input-name">delivery_frequency</span><span class="cogs-input-desc">— drops per week per route</span></div>
+        </div>
+      </div>
+
+      <!-- CHANNEL ACQUISITION COSTS -->
+      <div class="cogs-category full-width" style="border-color:#7c3aed;">
+        <div class="cogs-cat-header">
+          <div class="cogs-cat-icon" style="background:#2e1065;">📣</div>
+          <div class="cogs-cat-name" style="color:#c4b5fd;">Channel Acquisition & Selling Costs</div>
+          <div class="cogs-cat-pct" style="color:#7c3aed;background:#2e1065;">Variable component</div>
+        </div>
+        <div class="cogs-formula" style="border-left-color:#7c3aed;">
+          <span style="color:#c4b5fd;font-weight:700;">DTC variable:</span> (paid_ad_spend / dtc_orders) × dtc_orders + payment_processing<br>
+          <span style="color:#93c5fd;font-weight:700;">WS variable:</span> ws_acq_cost_per_lb × new_account_lbs + ws_maintenance_per_account × accounts<br>
+          <span style="color:#fcd34d;font-weight:700;">Shared:</span> samples_product_cost + trade_show_amortized_monthly<br>
+          <br>
+          <span style="color:#475569;font-style:italic;">// Variable channel costs that scale with volume go here in COGS.</span><br>
+          <span style="color:#475569;font-style:italic;">// Fixed channel costs (content team salary, SEO tools) stay in OpEx below.</span><br>
+          <span style="color:#475569;font-style:italic;">// Formulas reference the Channel Economics analysis in each funnel above.</span>
+        </div>
+        <div class="cogs-inputs">
+          <div class="cogs-input"><span class="cogs-input-name" style="color:#c4b5fd;">paid_ad_spend</span><span class="cogs-input-desc">— performance marketing (variable)</span></div>
+          <div class="cogs-input"><span class="cogs-input-name" style="color:#c4b5fd;">payment_processing</span><span class="cogs-input-desc">— ~2.9% + $0.30 per DTC order</span></div>
+          <div class="cogs-input"><span class="cogs-input-name" style="color:#93c5fd;">samples_product_cost</span><span class="cogs-input-desc">— real COGS of free samples</span></div>
+          <div class="cogs-input"><span class="cogs-input-name" style="color:#93c5fd;">ws_maintenance_cost</span><span class="cogs-input-desc">— sales rep time per account</span></div>
+          <div class="cogs-input"><span class="cogs-input-name" style="color:#fcd34d;">slotting_fees</span><span class="cogs-input-desc">— retailer placement (if applicable)</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TOTAL COGS -->
+    <div class="cogs-total">
+      <div class="cogs-total-label">Total COGS</div>
+      <div class="cogs-total-formula">= Production Cost + DTC Fulfillment + WS Distribution + Channel Acquisition (variable)</div>
+    </div>
+  </div>
+
+  <div class="operator">
+    <div class="op-badge equals">= Equals</div>
+  </div>
+
+  <!-- GROSS MARGIN -->
+  <div class="node node-gross">
+    <div class="node-icon">💰</div>
+    <div class="node-content">
+      <div class="node-title">Gross Margin</div>
+      <div class="node-detail">Revenue − COGS. Track by channel: DTC margin is higher (retail pricing, no distributor cut) but fulfillment costs more per unit. Wholesale margin is tighter but scales with less variable cost per incremental lb.</div>
+    </div>
+  </div>
+
+  <div class="operator">
+    <div class="op-badge minus">− Less</div>
+  </div>
+
+  <!-- FIXED COST ALLOCATION — ACTIVITY BASED COSTING -->
+  <div class="abc-section">
+    <div class="abc-header">
+      <div class="abc-header-icon">🏢</div>
+      <div>
+        <div class="abc-header-title">Operating Expenses — Activity-Based Allocation</div>
+        <div class="abc-header-subtitle">Every fixed cost is allocated to DTC, Wholesale, Production, or Corporate based on the activity that drives it</div>
+      </div>
+    </div>
+    <div class="abc-note">No unallocated buckets. Every dollar has a home. This prevents cross-subsidizing channels — you'll see the true fully-loaded cost of serving each channel and can price accordingly. Agents: allocate each pool using the driver specified, then sum by channel.</div>
+
+    <!-- Allocation Legend -->
+    <div style="display:flex;justify-content:center;margin-bottom:16px;">
+      <div class="abc-alloc-legend">
+        <div class="abc-legend-item"><div class="abc-legend-dot dtc"></div>DTC</div>
+        <div class="abc-legend-item"><div class="abc-legend-dot ws"></div>Wholesale</div>
+        <div class="abc-legend-item"><div class="abc-legend-dot prod"></div>Production (shared)</div>
+        <div class="abc-legend-item"><div class="abc-legend-dot corp"></div>Corporate (unallocable)</div>
+      </div>
+    </div>
+
+    <div class="abc-pool-grid">
+
+      <!-- FACILITY -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">🏗️</div>
+          <div class="abc-pool-name">Facility & Occupancy</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg prod" style="flex:70;" title="Production 70%"></div>
+          <div class="abc-alloc-seg dtc" style="flex:15;" title="DTC 15%"></div>
+          <div class="abc-alloc-seg ws" style="flex:10;" title="Wholesale 10%"></div>
+          <div class="abc-alloc-seg corp" style="flex:5;" title="Corporate 5%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Square footage by function (mill floor, fulfillment area, office, warehouse staging)</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">Lease, utilities (non-production), property insurance, maintenance</div>
+      </div>
+
+      <!-- PEOPLE -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">👥</div>
+          <div class="abc-pool-name">People — Non-Production</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg dtc" style="flex:30;" title="DTC 30%"></div>
+          <div class="abc-alloc-seg ws" style="flex:30;" title="Wholesale 30%"></div>
+          <div class="abc-alloc-seg prod" style="flex:15;" title="Production 15%"></div>
+          <div class="abc-alloc-seg corp" style="flex:25;" title="Corporate 25%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Time study / role assignment — who spends time on what channel?</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">Management, sales, customer service, admin. Production labor is in COGS.</div>
+      </div>
+
+      <!-- MARKETING & CONTENT (FIXED) -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">🎨</div>
+          <div class="abc-pool-name">Marketing & Content (Fixed)</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg dtc" style="flex:70;" title="DTC 70%"></div>
+          <div class="abc-alloc-seg ws" style="flex:20;" title="Wholesale 20%"></div>
+          <div class="abc-alloc-seg corp" style="flex:10;" title="Corporate 10%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Content purpose — recipe content, product photography → DTC. Trade collateral, sell sheets → WS. Brand → Corp.</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">Content team salary, SEO tools, photography, design. Variable ad spend is in COGS.</div>
+      </div>
+
+      <!-- TECH STACK (FIXED) -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">💻</div>
+          <div class="abc-pool-name">Tech & Platforms (Fixed)</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg dtc" style="flex:75;" title="DTC 75%"></div>
+          <div class="abc-alloc-seg ws" style="flex:10;" title="Wholesale 10%"></div>
+          <div class="abc-alloc-seg corp" style="flex:15;" title="Corporate 15%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Platform purpose — Shopify, Recharge, Klaviyo → DTC. ERP/invoicing → WS. Accounting/HR → Corp.</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">Monthly SaaS subscriptions, platform base fees, IT infrastructure</div>
+      </div>
+
+      <!-- INSURANCE & COMPLIANCE -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">🛡️</div>
+          <div class="abc-pool-name">Insurance & Compliance</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg prod" style="flex:50;" title="Production 50%"></div>
+          <div class="abc-alloc-seg dtc" style="flex:15;" title="DTC 15%"></div>
+          <div class="abc-alloc-seg ws" style="flex:15;" title="Wholesale 15%"></div>
+          <div class="abc-alloc-seg corp" style="flex:20;" title="Corporate 20%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Risk exposure — product liability → by volume %. Organic cert → production. D&O → corp.</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">General liability, product liability, organic/food safety cert, workers comp, D&O</div>
+      </div>
+
+      <!-- R&D / NEW PRODUCTS -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">🧪</div>
+          <div class="abc-pool-name">R&D / New Product Dev</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg prod" style="flex:40;" title="Production 40%"></div>
+          <div class="abc-alloc-seg dtc" style="flex:30;" title="DTC 30%"></div>
+          <div class="abc-alloc-seg ws" style="flex:30;" title="Wholesale 30%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Target channel for new SKU — new DTC-only product → DTC. New wholesale format → WS. Process improvement → Prod.</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">Test milling, new grain sourcing trials, recipe development, packaging prototyping</div>
+      </div>
+
+      <!-- TRADE SHOWS & EVENTS -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">🎪</div>
+          <div class="abc-pool-name">Trade Shows & Events</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg ws" style="flex:70;" title="Wholesale 70%"></div>
+          <div class="abc-alloc-seg dtc" style="flex:20;" title="DTC 20%"></div>
+          <div class="abc-alloc-seg corp" style="flex:10;" title="Corporate 10%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Event type — industry/trade shows → WS. Farmer's markets, pop-ups → DTC. Brand events → Corp.</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">Booth fees, travel, event product, registration — amortized monthly</div>
+      </div>
+
+      <!-- G&A -->
+      <div class="abc-pool">
+        <div class="abc-pool-header">
+          <div class="abc-pool-icon">📋</div>
+          <div class="abc-pool-name">G&A / Corporate Overhead</div>
+        </div>
+        <div class="abc-alloc-bar">
+          <div class="abc-alloc-seg corp" style="flex:60;" title="Corporate 60%"></div>
+          <div class="abc-alloc-seg dtc" style="flex:20;" title="DTC 20%"></div>
+          <div class="abc-alloc-seg ws" style="flex:20;" title="Wholesale 20%"></div>
+        </div>
+        <div class="abc-driver"><span class="abc-driver-label">Driver:</span> Revenue % for allocable G&A. Truly shared costs (accounting, legal, banking) → Corp.</div>
+        <div style="font-size:10px;color:#475569;margin-top:4px;">Accounting, legal, banking fees, professional services, office supplies</div>
+      </div>
+
+    </div>
+
+    <!-- ALLOCATION FORMULA -->
+    <div style="background:rgba(0,0,0,0.3);border-radius:8px;padding:14px;margin-bottom:16px;">
+      <div style="font-size:12px;font-family:'SF Mono','Fira Code',monospace;color:#e2e8f0;line-height:1.8;border-left:3px solid #d97706;padding-left:12px;">
+        <span style="color:#fcd34d;font-weight:700;">For each cost pool:</span><br>
+        &nbsp;&nbsp;allocated_to_dtc = pool_total × dtc_allocation_pct<br>
+        &nbsp;&nbsp;allocated_to_ws = pool_total × ws_allocation_pct<br>
+        &nbsp;&nbsp;allocated_to_prod = pool_total × prod_allocation_pct&nbsp;&nbsp;<span style="color:#475569;font-style:italic;">// re-allocated to channels by volume %</span><br>
+        &nbsp;&nbsp;allocated_to_corp = pool_total × corp_allocation_pct&nbsp;&nbsp;<span style="color:#475569;font-style:italic;">// re-allocated by revenue %</span><br>
+        <br>
+        <span style="color:#fcd34d;font-weight:700;">Then:</span><br>
+        &nbsp;&nbsp;<span style="color:#c4b5fd;">total_fixed_dtc</span> = Σ allocated_to_dtc + (Σ allocated_to_prod × dtc_volume_pct) + (Σ allocated_to_corp × dtc_rev_pct)<br>
+        &nbsp;&nbsp;<span style="color:#93c5fd;">total_fixed_ws</span>&nbsp; = Σ allocated_to_ws + (Σ allocated_to_prod × ws_volume_pct) + (Σ allocated_to_corp × ws_rev_pct)
+      </div>
+    </div>
+
+    <!-- CHANNEL P&L SUMMARY -->
+    <div class="channel-pl">
+      <div class="channel-pl-label">Channel P&L — True Fully-Loaded Profitability</div>
+      <div class="channel-pl-grid">
+        <!-- Headers -->
+        <div class="pl-header"></div>
+        <div class="pl-header col-dtc">DTC</div>
+        <div class="pl-header col-ws">Wholesale</div>
+        <div class="pl-header col-total">Total</div>
+        <!-- Revenue -->
+        <div class="pl-row-label">Revenue</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <!-- COGS (variable) -->
+        <div class="pl-row-label">− COGS (production + fulfillment + channel variable)</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <!-- Gross Margin -->
+        <div class="pl-row-label" style="color:#86efac;font-weight:700;">= Gross Margin</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <!-- Allocated Fixed -->
+        <div class="pl-row-label">− Allocated Fixed Costs</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <div class="pl-cell placeholder">—</div>
+        <!-- Channel Operating Profit -->
+        <div class="pl-total-label">= Channel Operating Profit</div>
+        <div class="pl-total-cell dtc">—</div>
+        <div class="pl-total-cell ws">—</div>
+        <div class="pl-total-cell total">—</div>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:12px;text-align:center;line-height:1.5;">
+        This is the number that tells the truth. If a channel's operating profit is negative, you're subsidizing it from the other channel.<br>
+        <span style="color:#fcd34d;font-weight:600;">Channel Operating Profit summed across both channels = EBITDA (before corporate-only items)</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="operator">
+    <div class="op-badge equals">= Equals</div>
+  </div>
+
+  <!-- EBITDA -->
+  <div class="node node-ebitda">
+    <div class="node-icon">📊</div>
+    <div class="node-content">
+      <div class="node-title">EBITDA</div>
+      <div class="node-detail">Σ Channel Operating Profit = consolidated EBITDA. If one channel is negative, you see it here — no hiding.</div>
+    </div>
+  </div>
+
+  <div class="operator">
+    <div class="op-badge minus">− Less</div>
+  </div>
+
+  <!-- ITDA -->
+  <div class="node node-financing">
+    <div class="node-icon">📉</div>
+    <div class="node-content">
+      <div class="node-title">ITDA</div>
+      <div class="node-detail">Interest (acquisition debt service), taxes, depreciation (mill equipment), amortization (goodwill / intangibles)</div>
+    </div>
+  </div>
+
+  <div class="operator">
+    <div class="op-badge equals">= Equals</div>
+  </div>
+
+  <!-- NET INCOME -->
+  <div class="node node-net">
+    <div class="node-icon">✅</div>
+    <div class="node-content">
+      <div class="node-title">Net Income</div>
+      <div class="node-detail">Bottom-line profit after all expenses — flows to cash and retained earnings</div>
+    </div>
+  </div>
+
+  <div class="operator">
+    <div class="op-badge arrow">→ Flows to</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 5: CASH BRIDGE                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <div class="cash-bridge">
+    <div class="cash-bridge-label">Cash Balance — Per Period</div>
+    <div class="cash-equation">
+      <div class="cash-term starting">
+        <div class="cash-term-value">Starting Cash</div>
+        <div class="cash-term-label">Beginning of period</div>
+      </div>
+      <div class="cash-op">+</div>
+      <div class="cash-term net-income">
+        <div class="cash-term-value">Net Income</div>
+        <div class="cash-term-label">Period result (+ or −)</div>
+      </div>
+      <div class="cash-op">−</div>
+      <div class="cash-term capex">
+        <div class="cash-term-value">CapEx</div>
+        <div class="cash-term-label">Mill equipment, facility upgrades</div>
+      </div>
+      <div class="cash-op">=</div>
+      <div class="cash-term ending">
+        <div class="cash-term-value">Ending Cash</div>
+        <div class="cash-term-label">End of period</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="operator">
+    <div class="op-badge arrow">→ Project Forward</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 6: PROJECTION TIMELINE                 -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <div class="projection-box">
+    <div class="projection-label">Cumulative Cash Position — Roll Forward Until Cash Positive</div>
+    <div class="projection-timeline">
+      <div class="proj-bar negative" style="height:90px;"><span class="proj-bar-label">M1</span></div>
+      <div class="proj-bar negative" style="height:88px;"><span class="proj-bar-label">M2</span></div>
+      <div class="proj-bar negative" style="height:82px;"><span class="proj-bar-label">M3</span></div>
+      <div class="proj-bar negative" style="height:75px;"><span class="proj-bar-label">M4</span></div>
+      <div class="proj-bar negative" style="height:66px;"><span class="proj-bar-label">M5</span></div>
+      <div class="proj-bar negative" style="height:55px;"><span class="proj-bar-label">M6</span></div>
+      <div class="proj-bar negative" style="height:42px;"><span class="proj-bar-label">M7</span></div>
+      <div class="proj-bar negative" style="height:28px;"><span class="proj-bar-label">M8</span></div>
+      <div class="proj-bar negative" style="height:14px;"><span class="proj-bar-label">M9</span></div>
+      <div class="proj-bar breakeven" style="height:8px;"><span class="proj-bar-label">M10</span></div>
+      <div class="proj-bar positive" style="height:12px;"><span class="proj-bar-label">M11</span></div>
+      <div class="proj-bar positive" style="height:28px;"><span class="proj-bar-label">M12</span></div>
+    </div>
+    <div class="timeline-axis">
+      <span>Acquisition Close</span>
+      <span>← Cumulative cash burn →</span>
+      <span>Cash Positive</span>
+    </div>
+    <div class="projection-callout">
+      <div class="callout-badge">
+        <div class="callout-title">Total Cash Needs = Acquisition Price + Max Operating Deficit</div>
+        <div class="callout-detail">Purchase price plus the deepest cumulative deficit is the total capital required</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- SECTION 7: CAPITAL STRUCTURE                   -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <div class="operator">
+    <div class="op-badge arrow">→ How Does Famora Fund It?</div>
+  </div>
+
+  <div class="cap-section-label">Solving the Capital Need</div>
+  <div class="cap-section-sublabel">Acquisition capital + working capital — two levers with different costs and tradeoffs</div>
+
+  <div class="cap-split">
+
+    <!-- DEBT PATH -->
+    <div class="cap-path cap-debt">
+      <div class="cap-path-header">
+        <div class="cap-path-icon">🏦</div>
+        <div>
+          <div class="cap-path-title">Raise Debt</div>
+          <div class="cap-path-subtitle">SBA loan, equipment financing, or acquisition line</div>
+        </div>
+      </div>
+      <div class="cap-path-desc">
+        Cash comes in as a loan secured by BSM's assets and cash flows. Carries mandatory debt service (P+I) that increases fixed costs. Well-suited if BSM's existing cash flow can service the debt from day one, or with a short ramp.
+      </div>
+
+      <div class="cap-mechanic">
+        <div class="cap-mechanic-label">The Tradeoff</div>
+        <div class="cap-mechanic-eq">
+          EBITDA &gt; Annual Debt Service?<br>
+          If yes → debt is serviceable and accretive
+        </div>
+      </div>
+
+      <div class="cap-vars">
+        <div class="cap-vars-label">Key Variables</div>
+        <div class="cap-var-grid">
+          <div class="cap-var">
+            <div class="cap-var-name">Loan Amount</div>
+            <div class="cap-var-desc">Acquisition + working capital borrowed</div>
+          </div>
+          <div class="cap-var">
+            <div class="cap-var-name">Interest Rate</div>
+            <div class="cap-var-desc">SBA ~6-8%, conventional varies</div>
+          </div>
+          <div class="cap-var">
+            <div class="cap-var-name">Loan Term</div>
+            <div class="cap-var-desc">Typically 7-10yr for SBA acquisition</div>
+          </div>
+          <div class="cap-var">
+            <div class="cap-var-name">Seller Note</div>
+            <div class="cap-var-desc">Deferred portion of purchase price to seller</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap-metrics">
+        <div class="cap-metrics-label">Decision Metrics</div>
+        <div class="cap-metric-row">
+          <div class="cap-metric-badge">DSCR</div>
+          <div class="cap-metric-explain">Debt Service Coverage Ratio — EBITDA / Annual Debt Service. Lenders want ≥ 1.25x</div>
+        </div>
+        <div class="cap-metric-row">
+          <div class="cap-metric-badge">LTV Ratio</div>
+          <div class="cap-metric-explain">Loan-to-Value — Loan / Enterprise Value. Lower is safer for lender</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="cap-divider">
+      <div class="cap-divider-line"></div>
+      <div class="cap-divider-label">OR</div>
+      <div class="cap-divider-line"></div>
+    </div>
+
+    <!-- EQUITY PATH -->
+    <div class="cap-path cap-equity">
+      <div class="cap-path-header">
+        <div class="cap-path-icon">📈</div>
+        <div>
+          <div class="cap-path-title">Raise Equity</div>
+          <div class="cap-path-subtitle">WE capital, co-investors, or strategic partners</div>
+        </div>
+      </div>
+      <div class="cap-path-desc">
+        Cash comes in from Famora's equity investors at a negotiated valuation. No debt service burden, but dilutes ownership across the cap table. Makes sense for growth capital where the return on invested capital exceeds the cost of dilution.
+      </div>
+
+      <div class="cap-mechanic">
+        <div class="cap-mechanic-label">The Tradeoff</div>
+        <div class="cap-mechanic-eq">
+          ROIC on growth capital &gt; Investor target return?<br>
+          If yes → dilution creates value for all shareholders
+        </div>
+      </div>
+
+      <div class="cap-vars">
+        <div class="cap-vars-label">Key Variables</div>
+        <div class="cap-var-grid">
+          <div class="cap-var">
+            <div class="cap-var-name">Equity Raised</div>
+            <div class="cap-var-desc">Total equity capital contributed</div>
+          </div>
+          <div class="cap-var">
+            <div class="cap-var-name">Acquisition Multiple</div>
+            <div class="cap-var-desc">Purchase price / EBITDA (or SDE)</div>
+          </div>
+          <div class="cap-var">
+            <div class="cap-var-name">Ownership Split</div>
+            <div class="cap-var-desc">WE / co-investors / management rollover</div>
+          </div>
+          <div class="cap-var">
+            <div class="cap-var-name">Growth CapEx</div>
+            <div class="cap-var-desc">Equipment, capacity expansion, new SKUs</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap-metrics">
+        <div class="cap-metrics-label">Decision Metrics</div>
+        <div class="cap-metric-row">
+          <div class="cap-metric-badge">MOIC</div>
+          <div class="cap-metric-explain">Multiple on Invested Capital — Exit Value / Total Equity In. Target ≥ 3x over hold period</div>
+        </div>
+        <div class="cap-metric-row">
+          <div class="cap-metric-badge">IRR</div>
+          <div class="cap-metric-explain">Internal Rate of Return — annualized return accounting for time value. Target ≥ 25%</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DECISION -->
+  <div class="decision-node">
+    <div class="decision-title">Optimal Structure = Debt + Equity Blend That Maximizes MOIC While Maintaining DSCR ≥ 1.25x</div>
+    <div class="decision-detail">Model both scenarios against BSM's projected cash flows — more debt = higher MOIC if serviceable, more equity = lower risk</div>
+  </div>
+
+</div>
+
+<p class="watermark">Barton Springs Mill — Famora / Wasson Enterprise — Financial Model Flow — April 2026</p>
+
+</body>
+</html>
